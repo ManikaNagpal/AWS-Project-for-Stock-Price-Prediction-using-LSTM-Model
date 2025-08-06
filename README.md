@@ -61,6 +61,32 @@ Open,High,Low
    - `test_input.csv`
    - scaler.pkl
 
+### Upload to S3
+
+You can upload using AWS CLI:
+
+```bash
+aws s3 cp lstm_model_deploy.tar.gz s3://your-bucket/your-folder/
+aws s3 cp scaler.pkl s3://your-bucket/your-folder/
+aws s3 cp predict.py s3://your-bucket/your-folder/
+aws s3 cp test_input.csv s3://your-bucket/your-folder/
+```
+
+Or use Python `boto3`:
+
+```python
+import boto3
+
+s3 = boto3.client('s3')
+bucket = 'your-bucket'
+prefix = 'your-folder/'
+
+s3.upload_file('lstm_model_deploy.tar.gz', bucket, prefix + 'lstm_model_deploy.tar.gz')
+s3.upload_file('scaler.pkl', bucket, prefix + 'scaler.pkl')
+s3.upload_file('predict.py', bucket, prefix + 'predict.py')
+s3.upload_file('test_input.csv', bucket, prefix + 'test_input.csv')
+```
+
 2. On SageMaker Notebook, run:
 
 ```bash
