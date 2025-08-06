@@ -1,17 +1,26 @@
-import pandas as pd
+import os
 import numpy as np
+import pandas as pd
+import tensorflow as tf
 from tensorflow.keras.models import load_model
-from utils import preprocess_input, postprocess_output
 
-MODEL_PATH = "lstm_model.h5"
+MODEL_PATH = os.path.join(os.environ.get('MODEL_DIR', '.'), 'lstm_predictor.h5')
 
-def predict(input_df):
+def model_fn(model_dir):
     model = load_model(MODEL_PATH)
-    X = preprocess_input(input_df)
-    y_pred = model.predict(X)
-    return postprocess_output(y_pred)
+    return model
 
-if __name__ == "__main__":
-    sample = pd.read_csv("sample_input.csv")
-    predictions = predict(sample)
-    print("Predictions:", predictions)
+def input_fn(request_body, request_content_type):
+    if request_content_type == "text/csv":
+        data = pd.read_csv(request_body)
+        return data.values
+    raise ValueError("Unsupported content type: {}".format(request_content_type))
+
+def predict_fn(input_data, model):
+    predictions = model.predict(input_data)
+    return predictions
+
+def output_fn(prediction, content_type):
+    if content_type == "text/csv":
+        return ",".join(map(str, prediction.flatten()))
+    raise ValueError("Unsupported content type: {}".format(content_type))
