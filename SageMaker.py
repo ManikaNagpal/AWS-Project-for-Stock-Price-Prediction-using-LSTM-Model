@@ -7,11 +7,11 @@ import json
 # File paths
 CSV_FILE = 'test_input.csv'
 SCALER_PATH = 'scaler.pkl'
-ENDPOINT_NAME = 'your-endpoint-name'  # 🔁 Change this after deploying your model
+ENDPOINT_NAME = 'your-endpoint-name'  # Change this after deploying your model
 
 # Step 1: Load test CSV
 df = pd.read_csv(CSV_FILE)
-feature_cols = ['Open', 'High', 'Low']  # 🔁 Update if your columns are different
+feature_cols = ['Open', 'High', 'Low']  # Update if your columns are different
 data = df[feature_cols].values
 
 # Step 2: Load the scaler and transform the data
