@@ -54,14 +54,12 @@ Open,High,Low
 > ⚠️ At least 60 rows are required to form one LSTM input sample if your time step is set to 60.
 
 ## Run Deployment & Prediction
-
+### 1. Upload to S3
 1. Upload the following files to your S3 bucket:
    - `lstm_model_deploy.tar.gz`
    - `predict.py` (used in the model container)
    - `test_input.csv`
    - scaler.pkl
-
-### Upload to S3
 
 You can upload using AWS CLI:
 
@@ -87,7 +85,7 @@ s3.upload_file('predict.py', bucket, prefix + 'predict.py')
 s3.upload_file('test_input.csv', bucket, prefix + 'test_input.csv')
 ```
 
-2. On SageMaker Notebook, run:
+### 2. On SageMaker Notebook, run:
 
 ```bash
 python SageMaker.py
