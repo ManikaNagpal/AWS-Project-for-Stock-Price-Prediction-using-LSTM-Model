@@ -87,7 +87,7 @@ This will:
 - Input preprocessing, including scaling and reshaping, is handled in SageMaker.py before the request is sent to the endpoint. The predict.py file inside the SageMaker model container only performs inference on already-preprocessed input.
 
 
-## 📍 Next Steps
+## Next Steps
 
 - Add visualization for predicted vs. actual prices
 - Automate daily prediction pipeline
