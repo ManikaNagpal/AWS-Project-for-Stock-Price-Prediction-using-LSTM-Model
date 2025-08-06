@@ -1,29 +1,39 @@
-import os
-import numpy as np
-import pandas as pd
-import tensorflow as tf
+# predict.py
 
-# Load SavedModel from model_dir
+import json
+import numpy as np
+import tensorflow as tf
+import pickle
+import os
+
+# Load model and scaler at container startup
+MODEL_PATH = '/opt/ml/model'
+model = tf.keras.models.load_model(MODEL_PATH)
+with open(os.path.join(MODEL_PATH, 'scaler.pkl'), 'rb') as f:
+    scaler = pickle.load(f)
+
+# Inference handler
 def model_fn(model_dir):
-    model = tf.keras.models.load_model(model_dir)
     return model
 
-# Parse CSV input
-def input_fn(request_body, request_content_type):
-    if request_content_type == "text/csv":
-        # Read CSV from string (works when calling endpoint from SDK or HTTP)
-        from io import StringIO
-        csv_buffer = StringIO(request_body.decode("utf-8"))
-        df = pd.read_csv(csv_buffer, header=None)
-        return df.values
-    raise ValueError("Unsupported content type: {}".format(request_content_type))
+def input_fn(request_body, content_type='application/json'):
+    if content_type == 'application/json':
+        data = json.loads(request_body)
+        return np.array(data['inputs'])
+    else:
+        raise ValueError(f"Unsupported content type: {content_type}")
 
-# Run prediction
 def predict_fn(input_data, model):
-    return model.predict(input_data)
+    scaled_input = scaler.transform(input_data)
 
-# Format response
-def output_fn(prediction, content_type):
-    if content_type == "text/csv":
-        return ",".join(map(str, prediction.flatten()))
-    raise ValueError("Unsupported content type: {}".format(content_type))
+    time_step = 60
+    X_test = []
+    for i in range(time_step, len(scaled_input)):
+        X_test.append(scaled_input[i - time_step:i])
+
+    X_test = np.array(X_test)
+    predictions = model.predict(X_test)
+    return predictions.tolist()
+
+def output_fn(prediction, accept='application/json'):
+    return json.dumps({'predictions': prediction})
