@@ -2,7 +2,6 @@
 
 This project demonstrates how to train an LSTM model to predict stock prices using historical data. The model is trained on Google Colab and deployed using AWS SageMaker. It will demonstrate how to deploy an LSTM model for stock price prediction using AWS SageMaker. It includes preprocessing a CSV file (`test_input.csv`), scaling it, and invoking a SageMaker endpoint for inference.
 
----
 
 ## Project Structure
 
@@ -15,8 +14,6 @@ This project demonstrates how to train an LSTM model to predict stock prices usi
 └── lstm_model_deploy.tar.gz # Trained LSTM model to be deployed on SageMaker
 ```
 
----
-
 ## Overview
 
 - **Model Type**: LSTM (Long Short-Term Memory)
@@ -25,7 +22,6 @@ This project demonstrates how to train an LSTM model to predict stock prices usi
 - **Input Format**: CSV file containing columns like `Open`, `High`, and `Low`
 - **Output**: Predicted stock prices (scaled or unscaled based on implementation)
 
----
 
 ##  How It Works
 
@@ -43,9 +39,8 @@ This is run on your **SageMaker Notebook Instance**, and it:
 - Sends the preprocessed data to the deployed endpoint
 - Receives predictions and optionally inverse-scales them
 
----
 
-## Input File: `test_input.csv`
+### 3. Input File: `test_input.csv`
 
 Your CSV file should contain at least the following columns:
 
@@ -58,7 +53,6 @@ Open,High,Low
 
 > ⚠️ At least 60 rows are required to form one LSTM input sample if your time step is set to 60.
 
----
 
 ## How to Package the Model
 
@@ -72,8 +66,6 @@ scaler.pkl
 # Then run:
 tar -czvf lstm_model_deploy.tar.gz model/
 ```
-
----
 
 ## Run Deployment & Prediction
 
@@ -93,23 +85,20 @@ This will:
 - Send `test_input.csv` (after scaling) as a request
 - Print the predicted values
 
----
 
-## ✅ Dependencies
+## Dependencies
 
 - Python 3.8+
 - `boto3`
 - `sagemaker`
 - `pandas`, `numpy`, `tensorflow`, `scikit-learn`
 
----
 
-## 📌 Notes
+## Notes
 
 - Ensure your LSTM model expects input shape `(samples, 60, 3)` or adjust accordingly.
 - Input preprocessing, including scaling and reshaping, is handled in SageMaker.py before the request is sent to the endpoint. The predict.py file inside the SageMaker model container only performs inference on already-preprocessed input.
 
----
 
 ## 📍 Next Steps
 
