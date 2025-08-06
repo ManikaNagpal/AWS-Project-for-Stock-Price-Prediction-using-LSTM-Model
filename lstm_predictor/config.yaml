@@ -1,0 +1,2 @@
+model_path: "s3://your-bucket-name/models/lstm_model.h5"
+input_path: "s3://your-bucket-name/data/sample_input.csv"
