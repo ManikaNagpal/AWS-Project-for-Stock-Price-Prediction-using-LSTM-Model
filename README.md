@@ -53,26 +53,13 @@ Open,High,Low
 
 > ⚠️ At least 60 rows are required to form one LSTM input sample if your time step is set to 60.
 
-
-## How to Package the Model
-
-Prepare your model `.tar.gz` like this:
-
-```bash
-# Inside a staging folder (e.g., ./model/)
-model.h5
-scaler.pkl
-
-# Then run:
-tar -czvf lstm_model_deploy.tar.gz model/
-```
-
 ## Run Deployment & Prediction
 
 1. Upload the following files to your S3 bucket:
    - `lstm_model_deploy.tar.gz`
    - `predict.py` (used in the model container)
    - `test_input.csv`
+   - scaler.pkl
 
 2. On SageMaker Notebook, run:
 
