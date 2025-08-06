@@ -1,59 +1,52 @@
-# SageMaker.py
-
-import sagemaker
-from sagemaker.tensorflow.model import TensorFlowModel
 import boto3
 import pandas as pd
+import numpy as np
+import pickle
 import json
-import os
 
-# Set up session and role
-sagemaker_session = sagemaker.Session()
-role = sagemaker.get_execution_role()
-bucket = sagemaker_session.default_bucket()
-prefix = 'lstm-model-deploy'
+# File paths
+CSV_FILE = 'test_input.csv'
+SCALER_PATH = 'scaler.pkl'
+ENDPOINT_NAME = 'your-endpoint-name'  # 🔁 Change this after deploying your model
 
-# Upload model and scaler to S3
-model_artifact = sagemaker_session.upload_data(path='lstm_model_deploy.tar', key_prefix=prefix)
-print("Model uploaded to:", model_artifact)
+# Step 1: Load test CSV
+df = pd.read_csv(CSV_FILE)
+feature_cols = ['Open', 'High', 'Low']  # 🔁 Update if your columns are different
+data = df[feature_cols].values
 
-# Upload scaler
-scaler_path = sagemaker_session.upload_data(path='scaler.pkl', key_prefix=prefix)
-print("Scaler uploaded to:", scaler_path)
+# Step 2: Load the scaler and transform the data
+with open(SCALER_PATH, 'rb') as f:
+    scaler = pickle.load(f)
+scaled_data = scaler.transform(data)
 
-# Define model
-model = TensorFlowModel(model_data=model_artifact,
-                        role=role,
-                        entry_point='predict.py',
-                        source_dir='.',  # current dir has scaler.pkl
-                        framework_version='2.11',
-                        py_version='py39')
+# Step 3: Create time-stepped sequences
+time_step = 60
+X_test = []
+for i in range(time_step, len(scaled_data)):
+    X_test.append(scaled_data[i - time_step:i])
 
-# Deploy endpoint
-predictor = model.deploy(initial_instance_count=1,
-                         instance_type='ml.m5.large')
+X_test = np.array(X_test)
 
-# Read input data and send to endpoint
-df = pd.read_csv('test_input.csv')  # Should have Open, High, Low
-input_data = df[['Open', 'High', 'Low']].values.tolist()
+# Optional: print shape
+print(f"Input shape for prediction: {X_test.shape}")
 
-# Prepare payload
-payload = {
-    "inputs": input_data
-}
+# Step 4: Convert to JSON for SageMaker endpoint
+payload = json.dumps(X_test.tolist())
 
-# Invoke endpoint
-runtime = boto3.client('sagemaker-runtime')
-response = runtime.invoke_endpoint(
-    EndpointName=predictor.endpoint_name,
+# Step 5: Invoke the SageMaker endpoint
+client = boto3.client('sagemaker-runtime')
+
+response = client.invoke_endpoint(
+    EndpointName=ENDPOINT_NAME,
     ContentType='application/json',
-    Body=json.dumps(payload)
+    Body=payload
 )
 
-result = json.loads(response['Body'].read())
-print("Prediction result:", result)
+# Step 6: Parse predictions
+result = json.loads(response['Body'].read().decode())
+predictions = result['predictions']
 
-# Optional cleanup
-# predictor.delete_endpoint()
-
-
+# Step 7: Show predictions
+print("\nPredictions:")
+for pred in predictions:
+    print(pred)
