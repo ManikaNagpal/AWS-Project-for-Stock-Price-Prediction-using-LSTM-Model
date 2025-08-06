@@ -1,4 +1,4 @@
-# Stock Price Prediction with LSTM
+# Stock Price Prediction with LSTM using AWS SageMaker
 
 This project demonstrates how to train an LSTM model to predict stock prices using historical data. The model is trained on Google Colab and deployed using AWS SageMaker. It will demonstrate how to deploy an LSTM model for stock price prediction using AWS SageMaker. It includes preprocessing a CSV file (`test_input.csv`), scaling it, and invoking a SageMaker endpoint for inference.
 
