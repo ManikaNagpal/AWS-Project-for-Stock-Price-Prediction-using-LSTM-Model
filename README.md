@@ -55,7 +55,7 @@ Open,High,Low
 
 ## Run Deployment & Prediction
 ### 1. Upload to S3
-1. Upload the following files to your S3 bucket:
+Upload the following files to your S3 bucket:
    - `lstm_model_deploy.tar.gz`
    - `predict.py` (used in the model container)
    - `test_input.csv`
@@ -85,8 +85,8 @@ s3.upload_file('predict.py', bucket, prefix + 'predict.py')
 s3.upload_file('test_input.csv', bucket, prefix + 'test_input.csv')
 ```
 
-### 2. On SageMaker Notebook, run:
-
+### 2. SageMaker Notebook
+On SageMaker Notebook, run:
 ```bash
 python SageMaker.py
 ```
