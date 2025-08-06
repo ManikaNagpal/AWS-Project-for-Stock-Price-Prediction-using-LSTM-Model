@@ -4,19 +4,20 @@ This project demonstrates how to train an LSTM model to predict stock prices usi
 
 ---
 
-##  Project Structure
+## 📁 Project Structure
 
-train_model.ipynb # Train LSTM in Google Colab
+```plaintext
+train_model.ipynb        # Train LSTM in Google Colab
 lstm_predictor/
-├── predict.py # AWS-ready prediction script
-├── utils.py # Helper functions
-├── requirements.txt # Dependencies for SageMaker
-├── config.yaml # S3 paths (optional)
-
+├── predict.py           # AWS-ready prediction script
+├── utils.py             # Helper functions
+├── requirements.txt     # Dependencies for SageMaker
+├── config.yaml          # S3 paths (optional)
+```
 
 ---
 
-## Instructions
+## 📍 Instructions
 
 ---
 
@@ -26,15 +27,15 @@ Use `train_model.ipynb`
 
 Save your model with:
 
-\```python
+```python
 model.save("lstm_model.h5")
-\```
+```
 
 Upload to S3:
 
-\```bash
+```bash
 aws s3 cp lstm_model.h5 s3://your-bucket-name/models/
-\```
+```
 
 ---
 
@@ -44,15 +45,15 @@ Upload the `lstm_predictor/` folder to your SageMaker instance
 
 Install dependencies:
 
-\```bash
+```bash
 pip install -r requirements.txt
-\```
+```
 
 Run predictions:
 
-\```bash
+```bash
 python predict.py
-\```
+```
 
 ---
 
